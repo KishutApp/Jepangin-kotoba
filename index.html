@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#a8d5f7" />
+  <meta name="description" content="JEPANGIN - Aplikasi flashcard hafalan kosakata bahasa Jepang level N5–N1 dengan suara, contoh kalimat, dan efek kembang api." />
+  <title>JEPANGIN — Flashcard Kosakata Jepang (N5–N1)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">日本語</span>
+        <div>
+          <h1>JEPANGIN</h1>
+          <p class="subtitle">Flashcard Kosakata Jepang • Level N5–N1</p>
+        </div>
+      </div>
+
+      <div class="stats-pill" id="globalStats">
+        <span>Hafal: <strong id="masteredCount">0</strong>/<span id="totalCount">0</span></span>
+      </div>
+    </header>
+
+    <section class="controls-panel" aria-label="Pengaturan kategori dan level">
+      <div class="control-group">
+        <label for="categorySelect">Kategori</label>
+        <select id="categorySelect">
+          <option value="">Memuat kategori...</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Level JLPT</span>
+        <div class="level-pills" id="levelPills" role="group" aria-label="Filter level JLPT">
+          <button type="button" class="level-btn active" data-level="ALL">Semua</button>
+          <button type="button" class="level-btn" data-level="N5">N5</button>
+          <button type="button" class="level-btn" data-level="N4">N4</button>
+          <button type="button" class="level-btn" data-level="N3">N3</button>
+          <button type="button" class="level-btn" data-level="N2">N2</button>
+          <button type="button" class="level-btn" data-level="N1">N1</button>
+        </div>
+      </div>
+
+      <div class="control-actions">
+        <button type="button" class="btn btn-soft" id="shuffleBtn" title="Acak urutan kartu">Acak</button>
+        <button type="button" class="btn btn-soft" id="resetProgressBtn" title="Reset status hafal kategori ini">Reset Hafalan</button>
+        <button type="button" class="btn btn-master" id="openManualModalBtn">+ Tambah Kotoba</button>
+        <button type="button" class="btn btn-soft" id="downloadCategoryJsonBtn" title="Unduh gabungan JSON kategori aktif">Unduh JSON</button>
+      </div>
+    </section>
+
+    <main class="stage" aria-live="polite">
+      <div class="card-meta-bar">
+        <span class="chip chip-category" id="activeCategoryLabel">-</span>
+        <span class="chip chip-level" id="activeCardLevel">-</span>
+        <span class="card-counter" id="cardCounter">0 / 0</span>
+      </div>
+
+      <div class="flashcard-scene">
+        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Balik kartu flashcard">
+          <!-- SISI DEPAN -->
+          <div class="flashcard-face flashcard-front">
+            <div class="front-top-row">
+              <span class="pos-tag" id="cardPos">-</span>
+              <span class="status-badge" id="cardStatusBadge">Belum Hafal</span>
+            </div>
+
+            <div class="kanji-display" id="cardKanji">日本語</div>
+            <div class="kana-display" id="cardKana">にほんご</div>
+            <div class="romaji-display" id="cardRomaji">nihongo</div>
+
+            <div class="card-audio-bar">
+              <button type="button" class="btn btn-audio" id="speakWordBtn" title="Dengarkan pelafalan kosakata">🔊 Dengar Kata</button>
+            </div>
+
+            <p class="flip-hint">Klik kartu atau tekan Spasi untuk melihat arti &amp; contoh kalimat</p>
+          </div>
+
+          <!-- SISI BELAKANG -->
+          <div class="flashcard-face flashcard-back">
+            <div class="back-header">
+              <span class="back-word" id="backWord">日本語 (にほんご)</span>
+              <span class="status-badge" id="backStatusBadge">Belum Hafal</span>
+            </div>
+
+            <div class="meaning-box">
+              <span class="section-label">Arti</span>
+              <p class="meaning-text" id="cardMeaning">Bahasa Jepang</p>
+            </div>
+
+            <div class="example-box">
+              <div class="example-top">
+                <span class="section-label">Contoh Kalimat</span>
+                <button type="button" class="btn btn-audio btn-audio-sm" id="speakExampleBtn" title="Dengarkan contoh kalimat">🔊 Dengar Kalimat</button>
+              </div>
+              <p class="example-jp" id="exampleJp">日本語を勉強しています。</p>
+              <p class="example-kana" id="exampleKana">にほんごを べんきょう しています。</p>
+              <p class="example-romaji" id="exampleRomaji">Nihongo o benkyou shite imasu.</p>
+              <p class="example-id" id="exampleId">Saya sedang belajar bahasa Jepang.</p>
+            </div>
+
+            <p class="flip-hint">Klik lagi untuk kembali ke sisi depan</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button type="button" class="btn btn-nav" id="prevBtn">← Sebelumnya</button>
+        <button type="button" class="btn btn-master" id="masterBtn">✓ Tandai Sudah Hafal</button>
+        <button type="button" class="btn btn-nav" id="nextBtn">Berikutnya →</button>
+      </div>
+    </main>
+
+    <footer class="footer-note">
+      <p id="statusMessage">Siap belajar. Kemajuan &amp; kotoba manual disimpan otomatis di browser.</p>
+    </footer>
+  </div>
+
+  <!-- JENDELA MENGAMBANG INPUT KOTOBA BARU -->
+  <div class="floating-overlay" id="manualVocabModal" aria-hidden="true">
+    <div class="floating-window" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+      <div class="floating-header">
+        <div>
+          <h2 id="manualModalTitle">Input Kotoba Baru</h2>
+          <p class="floating-subtitle">Tersimpan langsung ke penyimpanan lokal browser</p>
+        </div>
+        <button type="button" class="floating-close" id="closeManualModalBtn" aria-label="Tutup jendela input">✕</button>
+      </div>
+
+      <form id="manualVocabForm" class="floating-form">
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="manualCategorySelect">Kategori</label>
+            <select id="manualCategorySelect" required></select>
+          </div>
+          <div class="form-field">
+            <label for="manualLevelSelect">Level JLPT</label>
+            <select id="manualLevelSelect" required>
+              <option value="N5">N5</option>
+              <option value="N4">N4</option>
+              <option value="N3">N3</option>
+              <option value="N2">N2</option>
+              <option value="N1">N1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="manualKana">Hiragana / Katakana *</label>
+            <input type="text" id="manualKana" placeholder="Contoh: でんき / テレビ" required />
+          </div>
+          <div class="form-field">
+            <label for="manualRomaji">Romaji *</label>
+            <input type="text" id="manualRomaji" placeholder="Contoh: denki / terebi" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="manualKanji">Kanji (opsional jika kana saja)</label>
+            <input type="text" id="manualKanji" placeholder="Contoh: 電気" />
+          </div>
+          <div class="form-field">
+            <label for="manualMeaning">Arti *</label>
+            <input type="text" id="manualMeaning" placeholder="Contoh: listrik / lampu" required />
+          </div>
+        </div>
+
+        <details class="optional-example">
+          <summary>Contoh kalimat (opsional)</summary>
+          <div class="optional-fields">
+            <div class="form-field">
+              <label for="manualExJp">Contoh Kalimat (JP)</label>
+              <input type="text" id="manualExJp" placeholder="Contoh: 電気をつけます。" />
+            </div>
+            <div class="form-field">
+              <label for="manualExKana">Contoh Kalimat (Kana)</label>
+              <input type="text" id="manualExKana" placeholder="Contoh: でんきを つけます。" />
+            </div>
+            <div class="form-field">
+              <label for="manualExRomaji">Contoh Kalimat (Romaji)</label>
+              <input type="text" id="manualExRomaji" placeholder="Contoh: Denki o tsukemasu." />
+            </div>
+            <div class="form-field">
+              <label for="manualExId">Contoh Kalimat (Arti ID)</label>
+              <input type="text" id="manualExId" placeholder="Contoh: Saya menyalakan lampu." />
+            </div>
+          </div>
+        </details>
+
+        <div class="floating-footer">
+          <button type="button" class="btn btn-soft" id="cancelManualModalBtn">Batal</button>
+          <button type="submit" class="btn btn-save" id="saveManualVocabBtn">Simpan Kotoba</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

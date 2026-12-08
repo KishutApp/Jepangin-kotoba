@@ -1,0 +1,16 @@
+{
+  "categories": [
+    { "slug": "kata_kerja", "name": "Kata Kerja" },
+    { "slug": "kata_sifat", "name": "Kata Sifat" },
+    { "slug": "kata_benda", "name": "Kata Benda" },
+    { "slug": "tempat", "name": "Tempat" },
+    { "slug": "waktu", "name": "Waktu" },
+    { "slug": "angka", "name": "Angka" },
+    { "slug": "satuan", "name": "Satuan" },
+    { "slug": "transportasi", "name": "Transportasi" },
+    { "slug": "sayuran", "name": "Sayuran" },
+    { "slug": "buah", "name": "Buah" },
+    { "slug": "peralatan", "name": "Peralatan" },
+    { "slug": "elektronik", "name": "Elektronik" }
+  ]
+}
